@@ -561,6 +561,7 @@ core.register_chatcommand("rank", {
 dofile(core.get_modpath(modname) .. "/monster_slayer.lua")
 
 -- ---------------------------------------------------------------------------
+<<<<<<< HEAD
 -- Reward claiming (XP ranks + Monster Slayer trophies)
 -- ---------------------------------------------------------------------------
 
@@ -573,6 +574,8 @@ dofile(core.get_modpath(modname) .. "/rewards.lua")
 dofile(core.get_modpath(modname) .. "/effects.lua")
 
 -- ---------------------------------------------------------------------------
+=======
+>>>>>>> 56f83b6b00774ba07998a1aef190ff88b4e00777
 -- UI for Award Collection
 -- ---------------------------------------------------------------------------
 

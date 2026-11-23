@@ -1,8 +1,19 @@
+<<<<<<< HEAD
 local S = core.get_translator(core.get_current_modname())
 
 local selected_tab = {}
 local selected_rank_idx = {}
 local selected_slayer_key = {}
+=======
+-- collection_ui.lua — MMORPG Style Award Collection GUI
+-- Two tabs: "XP Ranks" (medals per XP level) and "Monster Slayer"
+-- (trophy tiers per monster family, see monster_slayer.lua).
+local S = core.get_translator(core.get_current_modname())
+
+local selected_tab = {}      -- player name -> "xp" | "slayer"
+local selected_rank_idx = {} -- player name -> selected medal card index (XP tab)
+local selected_slayer_key = {} -- player name -> selected entry key (Slayer tab)
+>>>>>>> 56f83b6b00774ba07998a1aef190ff88b4e00777
 
 -- Number formatting with thousands separator: 5000 -> "5.000"
 local function fmt(n)
@@ -31,6 +42,7 @@ local function progress_bar(x, y, w, frac, color)
 	if frac > 0 then
 		parts[#parts + 1] = string.format("box[%.2f,%.2f;%.2f,0.30;%s]",
 			x + 0.02, y + 0.02, math.max(0.05, (w - 0.04) * frac), color)
+<<<<<<< HEAD
 	end
 	return table.concat(parts)
 end
@@ -102,6 +114,45 @@ end
 -- Shared window frame (header + tabs); returns fs table and tab rects
 -- ---------------------------------------------------------------------------
 
+=======
+	end
+	return table.concat(parts)
+end
+
+-- Transparent style for all interactive buttons (Mineclonia's default button
+-- background would otherwise cover our card/tab colors).
+--
+-- `hover`/`pressed` are optional colours with alpha (e.g. "#FFFFFF14"). They
+-- give instant client-side feedback: a formspec click needs a server round
+-- trip, so without a hover state the GUI feels unresponsive.
+local function style_block(names, hover, pressed)
+	if #names == 0 then
+		return ""
+	end
+	local props = {
+		"bgimg=awards_mcl_blank.png",
+		"border=false",
+	}
+	if hover then
+		-- Two-argument [fill form: only that one accepts an alpha channel
+		props[#props + 1] = "bgimg_hovered=[fill:64x64:" .. hover
+	end
+	if pressed then
+		props[#props + 1] = "bgimg_pressed=[fill:64x64:" .. pressed
+	end
+	return "style[" .. table.concat(names, ",") .. ";" ..
+		table.concat(props, ";") .. "]"
+end
+
+-- Button colours used for the clickable cards
+local CARD_HOVER = "#FFFFFF14"
+local CARD_PRESSED = "#FFFFFF2A"
+
+-- ---------------------------------------------------------------------------
+-- Shared window frame (header + tabs); returns fs table and tab rects
+-- ---------------------------------------------------------------------------
+
+>>>>>>> 56f83b6b00774ba07998a1aef190ff88b4e00777
 local function build_frame(name, active_tab, subtitle)
 	local fs = {
 		"formspec_version[6]",
@@ -116,12 +167,15 @@ local function build_frame(name, active_tab, subtitle)
 		"box[0.3,0.3;12.9,0.9;#151B26]",
 		"label[0.6,0.75;", core.formspec_escape(core.colorize("#FFD74A", "✦ AWARD COLLECTION")), "]",
 		"label[8.3,0.75;", core.formspec_escape(core.colorize("#A0AEC0", subtitle)), "]",
+<<<<<<< HEAD
 		-- Close lives in the header: the bottom row of the detail panel is
 		-- reserved for the reward claim buttons
 		"style[close_ui;border=false;font_color=#B8C4D8;bgimg=[fill:64x64:0,0:#1A202C;"
 			.. "bgimg_hovered=[fill:64x64:0,0:#2B3A55;bgimg_pressed=[fill:64x64:0,0:#151B26]",
 		"button_exit[11.95,0.45;1.15,0.55;close_ui;Close]",
 		"tooltip[close_ui;Tutup Award Collection]",
+=======
+>>>>>>> 56f83b6b00774ba07998a1aef190ff88b4e00777
 
 		-- CATEGORY TABS
 	}
@@ -231,6 +285,14 @@ local function build_xp_panel(fs, name, player, level, selected_idx)
 		fs[#fs + 1] = string.format("label[%.2f,%.2f;%s]", cx + 0.22, cy + 1.60,
 			core.formspec_escape(core.colorize("#718096", "Lv. " .. r.level)))
 
+<<<<<<< HEAD
+=======
+		-- The clickable button must be the LAST element of the card. Luanti
+		-- hands a mouse click to the topmost element under the cursor, so an
+		-- image/label drawn on top would swallow it (clicks then seem to need
+		-- several tries). The button background is transparent, so the medal
+		-- and the labels stay visible underneath.
+>>>>>>> 56f83b6b00774ba07998a1aef190ff88b4e00777
 		fs[#fs + 1] = string.format("button[%.2f,%.2f;%.2f,%.2f;select_rank_%d;]",
 			cx, cy, card_w, card_h, i)
 	end
@@ -279,6 +341,241 @@ local function build_xp_panel(fs, name, player, level, selected_idx)
 	local preview_tag = core.colorize(sel_rank.color, "[" .. sel_rank.level .. " " .. sel_rank.name .. "]") .. " " .. name
 	fs[#fs + 1] = string.format("label[8.4,6.56;%s]",
 		core.formspec_escape(core.colorize("#718096", "Tag Preview: ") .. preview_tag))
+end
+
+-- ---------------------------------------------------------------------------
+-- TAB: Monster Slayer
+-- ---------------------------------------------------------------------------
+
+local function build_slayer_panel(fs, name, player, selected_key)
+	local slayer = awards_mcl.slayer
+	local total_kills = slayer.get_total_kills(player)
+	local total_entry = slayer.total
+	local total_tier = slayer.tier_for(total_entry, total_kills)
+	local max_total = total_entry.milestones[#total_entry.milestones]
+
+	-- Trophy count across all 6 tiers x (5 mobs + overall)
+	local trophies = 0
+	for _, e in ipairs(slayer.entries) do
+		trophies = trophies + slayer.tier_for(e, slayer.get_kills(player, e.key))
+	end
+	local trophy_max = slayer.TIER_COUNT * #slayer.entries
+
+	-- LEFT PANEL
+	fs[#fs + 1] = "box[0.3,2.05;7.6,6.45;#111622]"
+
+	-- Banner: overall progress card with the current overall trophy
+	-- (clickable: opens the Overall details on the right)
+	local banner_border = total_tier > 0 and "#FFD74A" or "#2D3748"
+	fs[#fs + 1] = style_block({ "select_slayer_total" }, CARD_HOVER, CARD_PRESSED)
+	fs[#fs + 1] = "tooltip[select_slayer_total;Lihat rincian kill semua monster]"
+	fs[#fs + 1] = string.format("box[0.55,2.25;7.1,1.00;%s]", banner_border)
+	fs[#fs + 1] = "box[0.60,2.30;7.00,0.90;#0D111A]"
+
+	local banner_tex = "awards_mcl_trophy_" .. math.max(1, total_tier) .. ".png"
+	fs[#fs + 1] = "image[0.80,2.35;0.80,0.80;" .. banner_tex .. "]"
+	if total_tier == 0 then
+		fs[#fs + 1] = "box[0.80,2.35;0.80,0.80;#000000AA]"
+	end
+	fs[#fs + 1] = "label[1.75,2.62;"
+		.. core.formspec_escape(core.colorize("#FFD74A", "⚔ " .. total_entry.title)) .. "]"
+	fs[#fs + 1] = "label[1.75,3.02;"
+		.. core.formspec_escape(core.colorize("#A0AEC0",
+			S("@1 / @2 Kills", fmt(total_kills), fmt(max_total)))) .. "]"
+	fs[#fs + 1] = "label[5.20,3.02;"
+		.. core.formspec_escape(core.colorize("#718096",
+			S("Trophies: @1/@2", trophies, trophy_max))) .. "]"
+	-- Clickable button last: it must be the topmost element, otherwise the
+	-- boxes/labels above would swallow the click (see note in the XP tab)
+	fs[#fs + 1] = "button[0.55,2.25;7.1,1.00;select_slayer_total;]"
+
+	-- MOB CARD GRID (5 mobs, 3 columns x 2 rows)
+	local style_names = {}
+	for _, e in ipairs(slayer.mobs) do
+		style_names[#style_names + 1] = "select_slayer_" .. e.key
+	end
+	fs[#fs + 1] = style_block(style_names, CARD_HOVER, CARD_PRESSED)
+
+	local col_count = 3
+	local card_w = 2.25
+	local card_h = 2.30
+	local start_x = 0.55
+	local start_y = 3.45
+	local gap_x = 0.20
+	local gap_y = 0.20
+
+	for grid_pos, m in ipairs(slayer.mobs) do
+		local col = (grid_pos - 1) % col_count
+		local row = math.floor((grid_pos - 1) / col_count)
+		local cx = start_x + col * (card_w + gap_x)
+		local cy = start_y + row * (card_h + gap_y)
+
+		local kills = slayer.get_kills(player, m.key)
+		local tier = slayer.tier_for(m, kills)
+		local is_selected = (m.key == selected_key)
+
+		local border_color = is_selected and "#FFD74A" or (tier > 0 and "#2D3748" or "#1A202C")
+		local bg_color = is_selected and "#1E293B" or (tier > 0 and "#171E2E" or "#0D111A")
+
+		fs[#fs + 1] = string.format("box[%.2f,%.2f;%.2f,%.2f;%s]", cx, cy, card_w, card_h, border_color)
+		fs[#fs + 1] = string.format("box[%.2f,%.2f;%.2f,%.2f;%s]",
+			cx + 0.05, cy + 0.05, card_w - 0.10, card_h - 0.10, bg_color)
+
+		-- Current trophy (Bronze silhouette while tier 0)
+		local tex = "awards_mcl_trophy_" .. math.max(1, tier) .. ".png"
+		local img_s = 0.80
+		local img_x = cx + (card_w - img_s) / 2
+		local img_y = cy + 0.12
+		fs[#fs + 1] = string.format("image[%.2f,%.2f;%.2f,%.2f;%s]", img_x, img_y, img_s, img_s, tex)
+		if tier == 0 then
+			fs[#fs + 1] = string.format("box[%.2f,%.2f;%.2f,%.2f;#000000AA]", img_x, img_y, img_s, img_s)
+		end
+
+		-- Mob name + kill count
+		local title_color = tier > 0 and m.color or "#4A5568"
+		fs[#fs + 1] = string.format("label[%.2f,%.2f;%s]", cx + 0.22, cy + 1.18,
+			core.formspec_escape(core.colorize(title_color, m.title)))
+		fs[#fs + 1] = string.format("label[%.2f,%.2f;%s]", cx + 0.22, cy + 1.52,
+			core.formspec_escape(core.colorize("#A0AEC0", fmt(kills) .. " Kills")))
+		fs[#fs + 1] = string.format("label[%.2f,%.2f;%s]", cx + 0.22, cy + 1.85,
+			core.formspec_escape(core.colorize("#718096",
+				S("Tier @1/@2", tier, slayer.TIER_COUNT))))
+
+		-- Clickable button last (topmost), see note in the XP tab
+		fs[#fs + 1] = string.format("button[%.2f,%.2f;%.2f,%.2f;select_slayer_%s;]",
+			cx, cy, card_w, card_h, m.key)
+	end
+
+	-- ================= RIGHT PANEL: SLAYER DETAILS =================
+	fs[#fs + 1] = "box[8.1,2.05;5.1,6.45;#151B26]"
+	fs[#fs + 1] = "box[8.3,2.25;4.7,2.50;#0D111A]"
+
+	local sel = slayer.entry_by_key[selected_key] or total_entry
+	local sel_kills = (sel.key == total_entry.key) and total_kills or slayer.get_kills(player, sel.key)
+	local sel_tier = slayer.tier_for(sel, sel_kills)
+
+	local big_s = 1.40
+	fs[#fs + 1] = string.format("image[%.2f,%.2f;%.2f,%.2f;%s]",
+		8.3 + (4.7 - big_s) / 2, 2.55, big_s, big_s,
+		"awards_mcl_trophy_" .. math.max(1, sel_tier) .. ".png")
+	if sel_tier == 0 then
+		fs[#fs + 1] = string.format("box[%.2f,%.2f;%.2f,%.2f;#000000AA]",
+			8.3 + (4.7 - big_s) / 2, 2.55, big_s, big_s)
+	end
+
+	local tier_name = sel_tier > 0 and slayer.tiers[sel_tier].name or S("No Trophy Yet")
+	local tier_color = sel_tier > 0 and slayer.tiers[sel_tier].color or "#4A5568"
+
+	fs[#fs + 1] = string.format("label[8.4,5.05;%s]",
+		core.formspec_escape(core.colorize(sel.color, "⚔ " .. sel.title)))
+	fs[#fs + 1] = string.format("label[8.4,5.50;%s]",
+		core.formspec_escape(core.colorize(tier_color,
+			S("Trophy: @1 (@2/@3)", tier_name, sel_tier, slayer.TIER_COUNT))))
+
+	local milestone = sel.milestones[sel_tier + 1]
+	if milestone then
+		local prev = sel_tier > 0 and sel.milestones[sel_tier] or 0
+		local frac = (sel_kills - prev) / (milestone - prev)
+		fs[#fs + 1] = string.format("label[8.4,5.95;%s]",
+			core.formspec_escape(core.colorize("#A0AEC0",
+				S("Kills: @1  —  Next tier: @2", fmt(sel_kills), fmt(milestone)))))
+		fs[#fs + 1] = progress_bar(8.4, 6.20, 4.30, frac, progress_color(frac))
+	else
+		fs[#fs + 1] = string.format("label[8.4,5.95;%s]",
+			core.formspec_escape(core.colorize("#48BB78",
+				S("Kills: @1  —  Max tier reached!", fmt(sel_kills)))))
+		fs[#fs + 1] = progress_bar(8.4, 6.20, 4.30, 1, "#48BB78")
+	end
+
+	-- Overall entry: breakdown of kills per mob family (2 per line so it
+	-- never overflows the 5.1-wide right panel)
+	if sel.key == total_entry.key then
+		local items = {}
+		for _, m in ipairs(slayer.mobs) do
+			items[#items + 1] = core.colorize(m.color, m.title) ..
+				core.colorize("#718096", " " .. fmt(slayer.get_kills(player, m.key)))
+		end
+		for row = 1, 3 do
+			local a = items[(row - 1) * 2 + 1]
+			local b = items[(row - 1) * 2 + 2]
+			if a then
+				local text = a .. (b and ("    " .. b) or "")
+				fs[#fs + 1] = string.format("label[8.4,%.2f;%s]",
+					6.75 + (row - 1) * 0.30, core.formspec_escape(text))
+			end
+		end
+	else
+		-- Family entry: overall standing as extra info
+		fs[#fs + 1] = string.format("label[8.4,6.95;%s]",
+			core.formspec_escape(core.colorize("#718096",
+				S("Overall: @1 / @2 Kills", fmt(total_kills), fmt(max_total)))))
+		fs[#fs + 1] = string.format("label[8.4,7.45;%s]",
+			core.formspec_escape(core.colorize("#718096",
+				S("Trophies: @1 / @2", trophies, trophy_max))))
+	end
+end
+
+-- ---------------------------------------------------------------------------
+-- Main entry
+-- ---------------------------------------------------------------------------
+
+function awards_mcl.show_collection_ui(player, selected_idx, tab, slayer_key)
+	local name = player:get_player_name()
+	local ok, level = pcall(mcl_experience.get_level, player)
+	if not ok or type(level) ~= "number" then
+		level = 0
+	end
+
+	tab = tab or selected_tab[name] or "xp"
+	selected_tab[name] = tab
+
+	local ranks = awards_mcl.ranks
+	local unlocked_count = 0
+	local current_highest_idx = 2
+	for i = 2, #ranks do
+		if level >= ranks[i].level then
+			unlocked_count = unlocked_count + 1
+			current_highest_idx = i
+		end
+	end
+
+	local subtitle
+	if tab == "slayer" then
+		local slayer = awards_mcl.slayer
+		slayer_key = slayer_key or selected_slayer_key[name]
+		if not slayer.entry_by_key[slayer_key] then
+			-- Default to the first family that already has kills, else Creeper
+			slayer_key = "creeper"
+			for _, m in ipairs(slayer.mobs) do
+				if slayer.get_kills(player, m.key) > 0 then
+					slayer_key = m.key
+					break
+				end
+			end
+		end
+		selected_slayer_key[name] = slayer_key
+
+		-- Trophy count across all 6 tiers x (5 mobs + overall)
+		local trophies = 0
+		for _, e in ipairs(slayer.entries) do
+			trophies = trophies + slayer.tier_for(e, slayer.get_kills(player, e.key))
+		end
+		local trophy_max = slayer.TIER_COUNT * #slayer.entries
+		subtitle = S("Trophies: @1 / @2", fmt(trophies), fmt(trophy_max))
+	else
+		slayer_key = nil
+		subtitle = S("Unlocked: @1 / @2 Medals", unlocked_count, #ranks - 1)
+	end
+
+	local fs = build_frame(name, tab, subtitle)
+
+	if tab == "slayer" then
+		build_slayer_panel(fs, name, player, slayer_key)
+	else
+		selected_idx = selected_idx or selected_rank_idx[name] or current_highest_idx
+		selected_rank_idx[name] = selected_idx
+		build_xp_panel(fs, name, player, level, selected_idx)
+	end
 
 	-- ---- Reward preview + claim controls -----------------------------
 	local rw_list = sel_rank.rewards or {}
@@ -613,6 +910,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 		return true
 	end
 
+<<<<<<< HEAD
 	-- Reward claiming (re-show the same view so the state updates instantly)
 	if fields.claim_all_ranks then
 		rewards.claim_all_ranks(player)
@@ -640,6 +938,8 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 		end
 	end
 
+=======
+>>>>>>> 56f83b6b00774ba07998a1aef190ff88b4e00777
 	for i = 2, #awards_mcl.ranks do
 		if fields["select_rank_" .. i] then
 			awards_mcl.show_collection_ui(player, i, "xp")
@@ -647,6 +947,10 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 		end
 	end
 
+<<<<<<< HEAD
+=======
+	local slayer = awards_mcl.slayer
+>>>>>>> 56f83b6b00774ba07998a1aef190ff88b4e00777
 	if fields.select_slayer_total then
 		awards_mcl.show_collection_ui(player, nil, "slayer", "total")
 		return true
