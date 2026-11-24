@@ -14,6 +14,7 @@
 - **Monster Slayer Statistics:** Kills of Creepers, Witches, Zombies, Skeletons and Spiders (including variants like Husk, Stray and Cave Spider) are counted per family plus an overall total, persisted in player meta. Each family has 6 trophy tiers (Bronze → Legendary) viewable in the **Monster Slayer** tab, with tier-up announcements in chat.
 - **Claimable MMORPG Rewards:** Every XP rank (Bronze → Eternal) and every Monster Slayer trophy tier (per family **and** the overall entry) carries a one-time item reward — valuables (Emeralds, Diamonds, blocks), survival consumables (Golden Apples, Totems, potions), utility (Name Tags, Saddles, Ender Pearls) and endgame prestige gear (Elytra, Nether Star). Claim them with the per-item **CLAIM** button or grab everything at once with **CLAIM ALL**. Rewards go into the inventory and drop at your feet if it is full; the claimed state persists in player meta.
 - **Rank-Up Celebrations:** Celebratory sound effects, global chat announcements, and particle fireworks when a player ranks up.
+- **Fire Sword:** At XP level 125 and above, every hit with a Diamond Sword (enchanted or not) sets the monster on fire. The level, burn time and on/off switch are settings. Kills by fire still count for Monster Slayer.
 
 ---
 
@@ -108,6 +109,9 @@ Reward delivery: items go into the `main` inventory list; anything that does not
 | `awards_mcl.rank_effects` | `true` | Show the rank aura that follows each player |
 | `awards_mcl.rank_effects_visibility` | `all` | `all` = every player sees auras; `self` = only the player sees their own aura |
 | `awards_mcl.slayer_announce` | `true` | Announce Monster Slayer tier-ups in chat |
+| `awards_mcl.fire_sword` | `true` | Diamond Sword sets monsters on fire at high XP level |
+| `awards_mcl.fire_sword_min_level` | `125` | Minimum XP level for the Fire Sword effect |
+| `awards_mcl.fire_sword_burn_time` | `5` | Seconds a monster burns per hit |
 
 Settings can be changed in the world configuration or in `minetest.conf` using the full key, e.g. `awards_mcl.rank_effects = false`.
 
@@ -118,6 +122,7 @@ Settings can be changed in the world configuration or in `minetest.conf` using t
 - **`/rank`** — show your current rank, level, aura and progress toward the next tier.
 - **`/rank list`** — also list all ranks from highest to lowest.
 - **`/collection`** — open the Award Collection UI manually.
+- **`/firesword`** — show whether your current sword ignites monsters (level, wielded item, hook status).
 
 ---
 
@@ -146,6 +151,7 @@ Settings can be changed in the world configuration or in `minetest.conf` using t
 | `monster_slayer.lua` | Mob families, milestones, trophy tiers and their rewards |
 | `rewards.lua` | Claim state, delivery, chat/sound/particle announcement |
 | `effects.lua` | Nine progressive rank auras |
+| `fire_sword.lua` | Diamond Sword ignition at high XP level |
 | `collection_ui.lua` | Award Collection formspec (XP Ranks + Monster Slayer tabs) |
 | `docs/` | Design notes and headless test suites |
 | `textures/` | Medals, icons, trophy tiers and UI textures |

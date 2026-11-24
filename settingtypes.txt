@@ -5,3 +5,6 @@ awards_mcl.rankup_fanfare (Particles + fanfare sound on rank-up) bool true
 awards_mcl.rank_effects (Show a particle aura that follows each player, based on XP rank) bool true
 awards_mcl.rank_effects_visibility (Who can see rank auras) enum all all,self
 awards_mcl.slayer_announce (Announce Monster Slayer tier-ups in chat) bool true
+awards_mcl.fire_sword (Diamond sword sets monsters on fire at high XP level) bool true
+awards_mcl.fire_sword_min_level (Minimum XP level for the Fire Sword effect) int 125 1 1000
+awards_mcl.fire_sword_burn_time (Seconds a monster burns per hit) int 5 1 30

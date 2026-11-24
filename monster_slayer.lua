@@ -258,11 +258,22 @@ core.register_on_mods_loaded(function()
 		local result = orig_check_for_death(self, mcl_reason, damage)
 		if not was_dead and self.dead and self.type == "monster" then
 			-- Same credit rule Mineclonia uses for its Monster Hunter award:
-			-- killed by the player within the last 5 seconds.
+			-- killed by the player within the last 5 seconds. A monster set on
+			-- fire by the Fire Sword (fire_sword.lua) also credits its igniter
+			-- while the burn lasts, so a death by fire is not lost.
+			local now = core.get_gametime()
+			local killer
 			if self.last_player_hit_name
 					and self.last_player_hit_time
-					and core.get_gametime() - self.last_player_hit_time <= 5 then
-				register_kill(self.last_player_hit_name, self.name)
+					and now - self.last_player_hit_time <= 5 then
+				killer = self.last_player_hit_name
+			elseif self._awards_burn_by
+					and self._awards_burn_until
+					and now <= self._awards_burn_until then
+				killer = self._awards_burn_by
+			end
+			if killer then
+				register_kill(killer, self.name)
 			end
 		end
 		return result

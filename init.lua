@@ -573,6 +573,12 @@ dofile(core.get_modpath(modname) .. "/rewards.lua")
 dofile(core.get_modpath(modname) .. "/effects.lua")
 
 -- ---------------------------------------------------------------------------
+-- Fire Sword (diamond sword ignites monsters at high XP level)
+-- ---------------------------------------------------------------------------
+
+dofile(core.get_modpath(modname) .. "/fire_sword.lua")
+
+-- ---------------------------------------------------------------------------
 -- UI for Award Collection
 -- ---------------------------------------------------------------------------
 
