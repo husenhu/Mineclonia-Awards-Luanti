@@ -108,7 +108,6 @@ for _, m in ipairs(slayer.mobs) do
 end
 
 -- Trophy tiers (6 per mob). Index 1 = lowest. Textures are 32x32.
-<<<<<<< HEAD
 -- `rewards` is the one-time claimable prize for reaching this tier (see
 -- rewards.lua): strings are "itemstring count", tables may carry stack
 -- metadata (the Strength II potion).
@@ -144,15 +143,6 @@ slayer.tiers = {
 		rewards = { "mcl_core:emeraldblock 2", "mcl_core:diamondblock 3",
 			"mcl_core:apple_gold_enchanted 1", "mcl_mobitems:nether_star 1" },
 	},
-=======
-slayer.tiers = {
-	{ name = "Bronze",    color = "#DA9A3C", texture = "awards_mcl_trophy_1.png" },
-	{ name = "Silver",    color = "#D8DCE0", texture = "awards_mcl_trophy_2.png" },
-	{ name = "Gold",      color = "#FFD74A", texture = "awards_mcl_trophy_3.png" },
-	{ name = "Platinum",  color = "#6FD7FF", texture = "awards_mcl_trophy_4.png" },
-	{ name = "Crystal",   color = "#4AEDD9", texture = "awards_mcl_trophy_5.png" },
-	{ name = "Legendary", color = "#C05AFF", texture = "awards_mcl_trophy_6.png" },
->>>>>>> 56f83b6b00774ba07998a1aef190ff88b4e00777
 }
 
 slayer.TIER_COUNT = #slayer.tiers

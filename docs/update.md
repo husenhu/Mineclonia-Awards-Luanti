@@ -1,107 +1,38 @@
-Biar sistem reward-nya terasa seperti game MMORPG (progresif, memuaskan, tapi tetap *balanced* dan tidak merusak ekonomi *survival* di Mineclonia), item hadiahnya sebaiknya dibagi menjadi 4 kategori: **Currency/Valuables**, **Consumables/Buffs**, **Utility/Exploration**, dan **Endgame/Prestige**.
+Berikut idenya, dari level terendah (1) hingga tertinggi (9):
 
-Berikut referensi item Mineclonia (*itemstring* standar `mcl_*`) beserta skema pembagian hadiah untuk kedua sistem tersebut:
+### 🌱 Level 1–3: Efek Dasar (Subtle & Natural)
 
----
+Level rendah sebaiknya menggunakan partikel kecil, sedikit, dan bertekstur "alam" seperti tanah, pasir, atau batu.
 
-### 1. Rekomendasi Pool Item Mineclonia (Selain Diamond & Emerald)
+- **Level 1 — Debu Tanah**: Partikel sangat kecil dan jarang, muncul sesekali di sekitar kaki. Gunakan `node = {name = "mcl_core:dirt"}` dengan `amount` rendah (misal 2–3), `size` kecil, dan `blend = "alpha"` (default). Efek ini seperti karakter yang baru berjalan di tanah kering.
+- **Level 2 — Percikan Pasir**: Sedikit lebih banyak, dengan ukuran partikel bervariasi. Gunakan `texpool` berisi `"mcl_core:sand"` dan `"mcl_core:gravel"` agar warna partikelnya acak. Tambahkan `velocity` kecil agar partikel sedikit memancar ke atas.
+- **Level 3 — Serpihan Batu**: Partikel sedikit lebih besar dan lebih sering. Gunakan `node = {name = "mcl_core:cobble"}` atau `"mcl_core:stone"`. Mulai gunakan `collisiondetection = true` agar partikel memantul di tanah, memberi kesan "pecahan" yang jatuh.
 
-* **Currency & Mineral Langka:**
-* `mcl_core:gold_ingot` / `mcl_core:goldblock` (bahan Golden Apple & barter Piglin)
-* `mcl_nether:netherite_scrap` & `mcl_nether:netherite_ingot` (untuk tier atas)
-* `mcl_core:emeraldblock` & `mcl_core:diamondblock` (pengganti stack besar agar hemat slot inventory)
+### ✨ Level 4–6: Efek Menengah (Mulai Terlihat "Magis")
 
+Di level ini, mulai eksplorasi `blend` mode dan `glow` untuk memberi kesan energi atau sihir, tetapi tetap dengan tekstur blok yang sudah ada.
 
-* **Consumables & Survival Buffs (Sangat berguna untuk mempertahankan streak level):**
-* `mcl_core:apple_gold` (Golden Apple biasa)
-* `mcl_core:apple_gold_enchanted` (Enchanted Golden Apple / Notch Apple — hadiah puncak)
-* `mcl_potions:healing_2` / `mcl_potions:regeneration` / `mcl_potions:fire_resistance`
-* `mcl_totems:totem` (Totem of Undying — krusial agar XP Rank tidak reset saat hampir mati!)
+- **Level 4 — Kilau Mineral**: Gunakan tekstur blok yang agak berkilau seperti `"mcl_core:ironblock"` atau `"mcl_core:goldblock"`. Atur `blend = "add"` agar partikel tampak menyala redup. Jumlah partikel sedang, dan beri `glow = 5` agar sedikit bersinar di tempat gelap.
+- **Level 5 — Energi Kristal**: Campur tekstur `"mcl_core:diamondblock"` dan `"mcl_core:emeraldblock"` menggunakan `texpool`. Gunakan `blend = "add"`, `glow = 8`, dan `scale_tween` agar partikel mengecil seiring waktu (efek "menyerap" energi).
+- **Level 6 — Aura Api**: Gunakan `node = {name = "mcl_core:lava"}`? Hati-hati, lava adalah cairan; lebih aman gunakan blok padat seperti `"mcl_core:magma"` (jika ada) atau `"mcl_core:redstoneblock"`. Atur `blend = "add"`, `glow = 12`, dan `velocity` ke atas agar partikel seperti nyala api yang naik.
 
+### 🔥 Level 7–9: Efek Tinggi (Epik & Berlapis)
 
-* **Enchanting & Upgrade:**
-* `mcl_experience:bottle` (Bottle o' Enchanting)
-* `mcl_core:lapis` (Lapis Lazuli untuk enchanting)
-* `mcl_anvil:anvil` atau buku enchanted (misal Mending / Unbreaking III via Lua `mcl_enchanting`)
+Level tertinggi sebaiknya menggunakan beberapa spawner sekaligus, atau `texpool` yang kaya, dengan parameter ekstrem (glow tinggi, blend aditif, ukuran besar).
 
+- **Level 7 — Badai Petir**: Gunakan `texpool` berisi `"mcl_core:goldblock"` (untuk kilatan) dan `"mcl_core:stone"` (untuk debu). Beberapa spawner dengan `amount` tinggi, `glow = 14`, dan `blend = "add"`. Tambahkan `collisiondetection = true` agar partikel menghantam tanah.
+- **Level 8 — Aura Dewa**: Gunakan `node = {name = "mcl_core:diamondblock"}` dengan `size` besar, `glow = 15`, dan `blend = "add"`. Tambahkan `radius` pada spawner agar partikel tersebar dalam bola di sekitar karakter, bukan hanya di kaki. Efeknya seperti aura kristal yang berputar.
+- **Level 9 — Supernova**: Gabungkan **tiga spawner** sekaligus:
+    1.  Spawner inti: `node = {name = "mcl_core:glowstone"}` (atau `"mcl_core:sea_lantern"` jika ada), `glow = 15`, `blend = "add"`, `size` sangat besar.
+    2.  Spawner lingkaran: `texpool` berisi `"mcl_core:goldblock"` dan `"mcl_core:diamondblock"`, `radius` lebar, `amount` tinggi.
+    3.  Spawner percikan: partikel kecil dengan `velocity` ke segala arah, `collisiondetection = true`.
+    
+    Ini menciptakan efek ledakan energi yang spektakuler, semuanya dari tekstur blok vanilla Mineclonia.
 
-* **Utility & Prestige (Rasa MMORPG):**
-* `mcl_mobitems:name_tag` & `mcl_mobitems:saddle`
-* `mcl_end:ender_eye` / `mcl_throwing:ender_pearl`
-* `mcl_armor:elytra` atau `mcl_nether:beacon` / `mcl_mobitems:nether_star` (khusus tier tertinggi)
-* `mcl_heads:wither_skeleton` / kepala mob (dekorasi base)
+### 💡 Tips Tambahan
 
+- **`attached`**: Jangan lupa mengisi `attached = player` (objek pemain) pada setiap spawner agar partikel mengikuti karakter, bukan tertinggal di satu titik.
+- **`playername`**: Jika efek hanya untuk pemain tertentu (misal buff personal), isi `playername` agar partikel hanya muncul di klien pemain tersebut.
+- **`node_tile`**: Untuk kontrol lebih detail, Anda bisa menentukan `node_tile` (1–6) untuk memilih sisi tekstur blok tertentu, misalnya hanya bagian atas rumput.
 
-
----
-
-### 2. Skema Reward: XP Rank (Bertahan Hidup)
-
-Fokus hadiah di sini adalah **survival sustain** (membantu player agar tidak mati dan bisa terus naik ke level 100) plus prestise.
-
-| Rank | Level | Valuables (Emerald & Diamond) | Bonus Item MMORPG |
-| --- | --- | --- | --- |
-| **Bronze** | 5 | 5x Emerald | 8x Iron Ingot, 4x Cooked Beef (`mcl_mobitems:cooked_beef`) |
-| **Silver** | 10 | 10x Emerald, 2x Diamond | 1x Golden Apple, 16x Lapis Lazuli |
-| **Gold** | 15 | 16x Emerald, 4x Diamond | 2x Golden Apple, 8x Bottle o' Enchanting |
-| **Diamond** | 20 | 24x Emerald, 8x Diamond | 1x Name Tag, 1x Saddle, 16x Bottle o' Enchanting |
-| **Netherite** | 30 | 32x Emerald, 12x Diamond | 2x Netherite Scrap, 1x Potion of Fire Resistance |
-| **Veteran** | 40 | 48x Emerald, 16x Diamond | **1x Totem of Undying**, 4x Golden Apple |
-| **Immortal** | 55 | 1x Emerald Block (9), 24x Diamond | 1x Netherite Ingot, 1x Totem of Undying |
-| **Untouchable** | 75 | 2x Emerald Block, 4x Diamond Block | **1x Enchanted Golden Apple**, 2x Netherite Ingot |
-| **Eternal** | 100 | 4x Emerald Block, 8x Diamond Block | **1x Elytra** (atau Nether Star), 2x Enchanted Golden Apple, 2x Totem |
-
----
-
-### 3. Skema Reward: Monster Slayer (Per Tipe Monster)
-
-Karena tier ini berlaku **untuk setiap jenis monster** (Zombie, Skeleton, Creeper, Enderman, dll.), jumlahnya harus sedikit lebih terkontrol dibanding XP Rank agar tidak *inflasi* jika player rajin *grinding* mob farm.
-
-| Tier Trophy | Valuables (Emerald & Diamond) | Bonus Item MMORPG |
-| --- | --- | --- |
-| **Bronze** | 3x Emerald | 4x Gold Ingot, 4x Bottle o' Enchanting |
-| **Silver** | 8x Emerald, 1x Diamond | 1x Golden Apple, 8x Ender Pearl |
-| **Gold** | 16x Emerald, 3x Diamond | 2x Golden Apple, 16x Bottle o' Enchanting |
-| **Platinum** | 24x Emerald, 6x Diamond | 1x Netherite Scrap, 1x Potion of Strength II |
-| **Crystal** | 32x Emerald, 12x Diamond | 1x Totem of Undying, 1x Netherite Ingot |
-| **Legendary** | 2x Emerald Block, 3x Diamond Block | **1x Enchanted Golden Apple**, **1x Nether Star** (atau 2x Netherite Ingot) |
-
----
-
-### 4. Contoh Struktur Tabel Lua (Siap Pakai di Mod)
-
-Supaya gampang di-loop saat player menekan tombol **Claim Reward** di formspec (atau otomatis masuk inventory + jatuh ke tanah jika penuh), kamu bisa menambahkan field `rewards` langsung di tabel `ranks` dan `slayer.tiers`:
-
-```lua
-local ranks = {
-	{ name = "Nothing", level = 0, color = "#FFFFFF", texture = nil, rewards = {} },
-	{
-		name = "Bronze",
-		level = 5,
-		color = "#DA9A3C",
-		texture = "awards_mcl_bronze.png",
-		rewards = {
-			"mcl_core:emerald 5",
-			"mcl_core:iron_ingot 8",
-			"mcl_mobitems:cooked_beef 4",
-		},
-	},
-	{
-		name = "Silver",
-		level = 10,
-		color = "#D8DCE0",
-		texture = "awards_mcl_silver.png",
-		rewards = {
-			"mcl_core:emerald 10",
-			"mcl_core:diamond 2",
-			"mcl_core:apple_gold 1",
-		},
-	},
-	-- ... lanjutkan sesuai tabel di atas
-}
-
-```
-
-**Tips mekanik ala MMORPG untuk mod ini:**
-
-* **Sistem Claim via GUI (Formspec):** Simpan status klaim di form Awards Collection >> tab XP Ranks dan Monster Slayer. sediakan tombol claimnya di form itu. maksud saya di XP Ranks ada tombol claim khusus XP Ranks dan di Monster Slayer ada tombol Claim untuk rewards monster slayer. 
+Dengan pendekatan ini, Anda bisa membuat gradasi efek dari "debu biasa" hingga "aura dewa" hanya dengan mengubah parameter partikel dan memilih tekstur blok yang sudah ada di Mineclonia. Selamat bereksperimen!

@@ -7,7 +7,6 @@
 ## ✨ Features
 
 - **XP-Level Rank Medals:** Automatically tracks player experience levels and assigns prestigious tier medals (from Bronze up to Eternal).
-<<<<<<< HEAD
 - **Head & Chat Badges:** Floats a crisp bitmap medal above each player's head that smoothly follows their movement, paired with colored custom nametags and chat tags (`[Level Rank] Name`).
 - **Progressive Rank Auras:** Every rank from Bronze to Eternal has a particle aura that follows the player — from sparse dirt dust and sand splashes, through bouncing stone chips, glowing minerals, shrinking crystals, rising flames and thunderstorms, up to a three-spawner **Supernova** at Eternal. Auras are attached to the player object, so they follow every step without per-tick server work.
 - **MMORPG-Style "Award Collection" GUI:** Browse all medals and trophies in a sleek dark-mode grid UI, inspect locked/unlocked statuses, requirements, aura names, reward previews and dynamic tag previews.
@@ -111,13 +110,6 @@ Reward delivery: items go into the `main` inventory list; anything that does not
 | `awards_mcl.slayer_announce` | `true` | Announce Monster Slayer tier-ups in chat |
 
 Settings can be changed in the world configuration or in `minetest.conf` using the full key, e.g. `awards_mcl.rank_effects = false`.
-=======
-- **Head & Chat Badges:** Floats a crisp bitmap medal above each player's head that smoothly follows their movement, paired with colored custom nametags and chat tags (`[Level Tier] Name`).
-- **MMORPG-Style "Award Collection" GUI:** Players can browse all available medals in a sleek dark-mode grid UI, inspecting locked/unlocked statuses, requirements, and dynamic tag previews.
-- **Quick Inventory Access:** Features an elegant trophy button integrated directly into the player inventory next to the character model for instant access[cite: 4].
-- **Monster Slayer Statistics:** Kills of Creepers, Witches, Zombies, Skeletons and Spiders (including variants like Husk, Stray and Cave Spider) are counted per family plus an overall total, persisted in player meta. Each family has 6 trophy tiers (Bronze → Legendary) viewable in the "Monster Slayer" tab of the Award Collection GUI, with tier-up announcements in chat.
-- **Rank-Up Celebrations:** Triggers celebratory sound effects, global chat announcements, and stunning particle fireworks upon ranking up.
->>>>>>> 56f83b6b00774ba07998a1aef190ff88b4e00777
 
 ---
 
